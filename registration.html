@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registration</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+        
+        .registration-container {
+            background-color: transparent;
+            padding: 30px;
+            border-radius: 40px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            width: 300px;
+        }
+        
+        h2 {
+            text-align: center;
+            color: #333;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: #555;
+        }
+        
+        input[type="text"],
+        input[type="password"] {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            box-sizing: border-box;
+        }
+        
+        button {
+            width: 100%;
+            padding: 10px;
+            background-color: grey;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            margin-bottom: 10px;
+        }
+        
+        button:hover {
+            background-color: #45a049;
+        }
+        
+        #result {
+            margin-top: 20px;
+            padding: 10px;
+            text-align: center;
+            border-radius: 5px;
+            font-weight: bold;
+        }
+        
+        .success {
+            background-color: #d4edda;
+            color: #155724;
+        }
+        
+        .error {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+        
+        .warning {
+            background-color: #fff3cd;
+            color: #856404;
+        }
+        
+        .link-container {
+            text-align: center;
+            margin-top: 15px;
+        }
+        
+        .link-container a {
+            color: #007bff;
+            text-decoration: none;
+            font-size: 14px;
+        }
+        
+        .link-container a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <div class="registration-container">
+        <h2>Create Account</h2>
+        <div class="form-group">
+            <label for="username">Username:</label>
+            <input type="text" id="username" placeholder="Enter username">
+        </div>
+        <div class="form-group">
+            <label for="password">Password:</label>
+            <input type="password" id="password" placeholder="Enter password (min 8 characters)">
+        </div>
+        <div class="form-group">
+            <label for="confirmPassword">Confirm Password:</label>
+            <input type="password" id="confirmPassword" placeholder="Confirm password">
+        </div>
+        <button onclick="register()">Register</button>
+        <button onclick="window.location.href='login.html'" style="background-color: #6c757d;">Back to Login</button>
+        <div id="result"></div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bcryptjs/2.4.3/bcrypt.min.js"></script>
+    <script>
+        function register() {
+            var username = document.getElementById("username").value.trim();
+            var password = document.getElementById("password").value;
+            var confirmPassword = document.getElementById("confirmPassword").value;
+            var result = document.getElementById("result");
+            
+            // Validation checks
+            if (username === "") {
+                result.textContent = "Username cannot be empty";
+                result.className = "warning";
+                return;
+            }
+            
+            if (password === "") {
+                result.textContent = "Password cannot be empty";
+                result.className = "warning";
+                return;
+            }
+            
+            if (password.length < 8) {
+                result.textContent = "Password must be at least 8 characters";
+                result.className = "warning";
+                return;
+            }
+            
+            if (password !== confirmPassword) {
+                result.textContent = "Passwords do not match";
+                result.className = "error";
+                return;
+            }
+            
+            // Create FormData to send to PHP
+            var formData = new FormData();
+            formData.append('username', username);
+            formData.append('password', password);
+            formData.append('confirmPassword', confirmPassword);
+            
+            // Send AJAX request to register.php
+            fetch('register.php', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    result.textContent = data.message + " Redirecting to login...";
+                    result.className = "success";
+                    
+                    // Clear form fields
+                    document.getElementById("username").value = "";
+                    document.getElementById("password").value = "";
+                    document.getElementById("confirmPassword").value = "";
+                    
+                    // Redirect to login after 2 seconds
+                    setTimeout(function() {
+                        window.location.href = "login.html";
+                    }, 2000);
+                } else {
+                    result.textContent = data.message;
+                    result.className = "error";
+                }
+            })
+            .catch(error => {
+                result.textContent = "Error during registration: " + error;
+                result.className = "error";
+            });
+        }
+        
+        // Allow Enter key to submit form
+        document.getElementById("confirmPassword").addEventListener("keypress", function(event) {
+            if (event.key === "Enter") {
+                register();
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+        
+        .login-container {
+            background-color: transparent;
+            padding: 30px;
+            border-radius: 40px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            width: 300px;
+            
+            
+            
+        }
+        
+        h2 {
+            text-align: center;
+            color: #333;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: #555;
+        }
+        
+        input[type="text"],
+        input[type="password"] {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            box-sizing: border-box;
+        }
+        
+        button {
+            width: 100%;
+            padding: 10px;
+            background-color: grey;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        
+        button:hover {
+            background-color: #45a049;
+        }
+        
+        #result {
+            margin-top: 20px;
+            padding: 10px;
+            text-align: center;
+            border-radius: 5px;
+            font-weight: bold;
+        }
+        
+        .success {
+            background-color: #d4edda;
+            color: #155724;
+        }
+        
+        .error {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+        
+        .user-not-found {
+            background-color: #fff3cd;
+            color: #856404;
+        }
+        
+        .link-container {
+            text-align: center;
+            margin-top: 15px;
+        }
+        
+        .link-container a {
+            color: #007bff;
+            text-decoration: none;
+            font-size: 14px;
+        }
+        
+        .link-container a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <h2>Login</h2>
+        <div class="form-group">
+            <label for="username">Username:</label>
+            <input type="text" id="username" placeholder="Enter username">
+        </div>
+        <div class="form-group">
+            <label for="password">Password:</label>
+            <input type="password" id="password" placeholder="Enter password">
+        </div>
+        <button onclick="login()">Login</button>
+        <div id="result"></div>
+        <div class="link-container">
+            <p>Don't have an account? <a href="registration.html">Register here</a></p>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bcryptjs/2.4.3/bcrypt.min.js"></script>
+    <script>
+        function login() {
+            // Get values from input fields
+            var username = document.getElementById("username").value.trim();
+            var password = document.getElementById("password").value;
+            var result = document.getElementById("result");
+            
+            // Validation
+            if (username === "" || password === "") {
+                result.textContent = "Please enter username and password";
+                result.className = "user-not-found";
+                return;
+            }
+            
+            // Create FormData to send to PHP
+            var formData = new FormData();
+            formData.append('username', username);
+            formData.append('password', password);
+            
+            // Send AJAX request to login.php
+            fetch('login.php', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    result.textContent = data.message;
+                    result.className = "success";
+                    
+                    // Clear form
+                    document.getElementById("username").value = "";
+                    document.getElementById("password").value = "";
+                    
+                    // Show welcome message and redirect
+                    setTimeout(function() {
+                        alert("Welcome " + data.username + "!");
+                        window.location.href = "dashboard.html"; // Create a dashboard page
+                    }, 1000);
+                } else {
+                    result.textContent = data.message;
+                    result.className = data.type === 'error' ? 'error' : 'user-not-found';
+                }
+            })
+            .catch(error => {
+                result.textContent = "Error during login: " + error;
+                result.className = "error";
+            });
+        }
+        
+        // Allow Enter key to submit form
+        document.getElementById("password").addEventListener("keypress", function(event) {
+            if (event.key === "Enter") {
+                login();
+            }
+        });
+    </script>
+</body>
+</html>
